@@ -48,8 +48,8 @@ if (process.env.NODE_ENV === 'production' && fs.existsSync(frontendDist)) {
 const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
-  if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
-    throw new Error('JWT_SECRET is required in production');
+  if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET && !process.env.JWD_KEY) {
+    throw new Error('JWT_SECRET (or legacy JWD_KEY) is required in production');
   }
   await connectDB();
   app.listen(PORT, () => {
