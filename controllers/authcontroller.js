@@ -1,28 +1,34 @@
 const Mser=require('../models/User')
 const bcrypt=require('bcrypt')
 const jwt=require('jsonwebtoken')
-const SECRET_KEY="silambu";
+const SECRET_KEY = process.env.JWT_SECRET || process.env.JWD_KEY || "silambu";
     const register = async(req,res) => {
     try {
+        const username = String(req.body.username || '').trim();
+        const password = String(req.body.password || '');
+        const role = req.body.role === 'admin' ? 'admin' : 'staff';
 
-        const {username, password,role} = req.body;
-        console.log(req.body)
+        if (username.length < 3) {
+            return res.status(400).json({ message: "Username must contain at least 3 characters" });
+        }
+        if (password.length < 6) {
+            return res.status(400).json({ message: "Password must contain at least 6 characters" });
+        }
 
         const dublicateUser = await Mser.findOne({username})
 
         if(dublicateUser){
-            return res.status(401).json({message: "Username already exists"})
+            return res.status(409).json({message: "Username already exists"})
         }
 
         const hashpwd = await bcrypt.hash(password,10);
-        const use = new Mser({username:username, password:hashpwd,role:role});
-        console.log(use);
-        const u = await use.save()
+         const use = new Mser({username:username, password:hashpwd,role:role});
+         const u = await use.save()
 
-        return res.json({message : "Added user successfully " , data: u })
+        return res.status(201).json({message : "Account created successfully", data: { id: u._id, username: u.username, role: u.role } })
 
     } catch(err){
-        res.json(err.message)
+        return res.status(500).json({ message: err.message || "Registration failed" })
     }
     
 }
@@ -32,12 +38,12 @@ const login = async (req, res) => {
 
     const user = await Mser.findOne({ username });
     if (!user) {
-      return res.status(401).json({ msg: "Invalid username" });
+      return res.status(401).json({ message: "Invalid username" });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(401).json({ msg: "Invalid password" });
+      return res.status(401).json({ message: "Invalid password" });
     }
 
     const token = jwt.sign(

@@ -6,6 +6,10 @@ const createBill = async (req, res) => {
     const { items, totalAmount, invoiceNo, date } = req.body;
 
     // 🔥 STOCK CHECK & REDUCE
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ message: "Add at least one invoice item" });
+    }
+    const validatedItems = [];
     for (let item of items) {
       const product = await Product.findById(item.productId);
 
@@ -20,7 +24,10 @@ const createBill = async (req, res) => {
       }
 
       // ✅ reduce stock
-      product.stock -= item.quantity;
+      validatedItems.push({ product, quantity: Number(item.quantity) });
+    }
+    for (const { product, quantity } of validatedItems) {
+      product.stock -= quantity;
       await product.save();
     }
 
@@ -57,10 +64,6 @@ const getAllbills=async(req,res)=>{
 
 const getMyBills=async(req,res)=>{
     try{
-         console.log("TOKEN USER ID:", req.user.id);
-
-    const bill = await Bill.find({});
-    console.log("ALL BILLS:", bill);
         const bills=await Bill.find({createdBy:req.user.id}).populate('items.productId','pname');
         res.json(bills);
         

@@ -11,8 +11,7 @@ const getDashboardSummary = async (req, res) => {
 
     bills.forEach(bill => {
       bill.items.forEach(item => {
-        const category = item.pcat;
-        console.log(category);
+        const category = item.pcat || 'Uncategorised';
         
         if (!categorySummary[category]) {
           categorySummary[category] = { totalQty: 0, totalAmount: 0, items: [] };
@@ -34,17 +33,12 @@ const getDashboardSummary = async (req, res) => {
       totalInvoices: bills.length,
       todaySales: bills.reduce((sum, bill) => sum + bill.totalAmount, 0)
     });
-    console.log(bill.items);
-
-
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
 
 const getRecentBills = async (req, res) => {
-  console.log(req.user.role);
-  
   try {
     const userFilter =
       req.user.role === "admin"

@@ -3,14 +3,12 @@ const mongoose = require('mongoose');
 
 const connectDB = async () => {
     try {
-        console.log("MONGO URI =", process.env.URL);
-
-        // Corrected: process.env.URL is passed inside the parentheses
-        await mongoose.connect(process.env.URL); 
-        console.log("db connected successfully");   
+        const mongoUrl = process.env.MONGODB_URI || process.env.URL || 'mongodb://127.0.0.1:27017/billing';
+        await mongoose.connect(mongoUrl);
+        console.log("MongoDB connected successfully");
     } catch (err) {
-        console.log("Database connection error:", err);
-        process.exit(1); // Optional: stops the server if DB fails
+        console.error("Local MongoDB connection failed:", err.message);
+        throw err;
     }
 }
 

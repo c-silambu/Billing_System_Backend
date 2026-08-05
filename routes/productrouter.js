@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { auth, isAuth } = require('../middelwares/authmiddlewar');
+const { isAuth, isAdmin } = require('../middelwares/authmiddlewar');
 const {
   addProduct,
   getProducts,
@@ -10,9 +10,9 @@ const {
 } = require('../controllers/productcontroller');
 
 // Admin only routes
-router.post('/add', auth,  addProduct);
-router.put('/update/:id', auth,  updateProduct);
-router.delete('/delete/:id', auth,  deleteProduct);
+router.post('/add', isAuth, isAdmin, addProduct);
+router.put('/update/:id', isAuth, isAdmin, updateProduct);
+router.delete('/delete/:id', isAuth, isAdmin, deleteProduct);
 
 // Public / Staff routes
 router.get('/all', isAuth, getProducts);

@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const SECRET_KEY =process.env.JWD_KEY
+const SECRET_KEY = process.env.JWT_SECRET || process.env.JWD_KEY || "silambu";
 
 const auth = (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -11,7 +11,6 @@ const auth = (req, res, next) => {
   try {
     const decoded = jwt.verify(token,SECRET_KEY);
     req.user = decoded;
-    res.json({msg:"token provided"})
     next();
   } catch (err) {
     res.status(401).json({ message:err.message});
@@ -20,7 +19,7 @@ const auth = (req, res, next) => {
 
 
 const isAdmin = (req, res, next) => {
-  if (req.user.role !== 'staff') {
+  if (req.user.role !== 'admin') {
     return res.status(403).json({ message: "Admin access only" });
   }
   next();
@@ -44,17 +43,13 @@ const isAuth = (req,res,next) => {
     }
 
     // Token verify
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || "silambu");
+    const decoded = jwt.verify(token, SECRET_KEY);
 
     // 🔥 IMPORTANT: user info attach pannrom
     req.user = {
       id: decoded.id,
       role: decoded.role
     };
-    console.log(decoded.id);
-    console.log(decoded.role);
-
-
     next(); 
   } catch (err) {
     return res.status(401).json({ message: "Invalid token" });
